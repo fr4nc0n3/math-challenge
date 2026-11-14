@@ -26,6 +26,14 @@ export default function Index() {
             <Link href={"/Base64ASCII"}>
                 <Text>Base64 e ASCII</Text>
             </Link>
+            <Divider style={{ margin: 10 }} />
+            <Link href={"/BinaryDecimal"}>
+                <Text>Binario a decimale</Text>
+            </Link>
+            <Divider style={{ margin: 10 }} />
+            <Link href={"/DecimalBinary"}>
+                <Text>Decimale a binario</Text>
+            </Link>
         </View>
     );
 }

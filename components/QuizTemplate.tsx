@@ -21,6 +21,7 @@ export const QuizTemplate = ({
 }: QuizTemplateProps) => {
     const [userText, setUserText] = useState<string>("");
     const [right, setRight] = useState<boolean | null>(null);
+    const [streak, setStreak] = useState<number>(0);
     const inputRef = useRef<TextInput | null>(null);
 
     useEffect(() => {
@@ -34,7 +35,14 @@ export const QuizTemplate = ({
     }, [right]);
 
     const check = () => {
-        setRight(solution === userText);
+        const isRight = solution === userText;
+        setRight(isRight);
+
+        if (isRight) {
+            setStreak((s) => s + 1);
+        } else {
+            setStreak(0);
+        }
     };
 
     const clearUserText = () => {
@@ -64,6 +72,8 @@ export const QuizTemplate = ({
                             {right ? "Corretto" : "Sbagliato"}
                         </Text>
                     )}
+
+                    {streak > 0 && <Text>🔥 {`${streak}`}</Text>}
 
                     <Text variant="bodyLarge" style={styles.description}>
                         {quiz}
