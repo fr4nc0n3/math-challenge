@@ -18,6 +18,11 @@ const MENU_ITEMS: readonly MenuItem[] = [
         description: "60 secondi e 3 vite: risolvi più operazioni che puoi.",
     },
     {
+        href: "/Mixed",
+        title: "Quiz misti",
+        description: "Domande casuali tra tutte le tipologie disponibili.",
+    },
+    {
         href: "/ASCII",
         title: "ASCII",
         description: "Converti caratteri e codici ASCII.",

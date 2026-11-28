@@ -31,6 +31,7 @@ export default function RootLayout() {
                     name="game-reflexes"
                     options={{ title: "Aritmetica a tempo" }}
                 />
+                <Stack.Screen name="Mixed" options={{ title: "Quiz misti" }} />
                 <Stack.Screen
                     name="ASCII"
                     options={{ title: "Quiz ASCII" }}

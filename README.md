@@ -5,6 +5,7 @@ App Expo / React Native con una raccolta di quiz di matematica e informatica.
 ## Sfide disponibili
 
 - **Aritmetica a tempo** — 60 secondi e 3 vite per risolvere più operazioni possibili.
+- **Quiz misti** — domande casuali tra tutte le tipologie qui sotto, senza ripetere due volte di fila la stessa.
 - **ASCII** — dal carattere al codice ASCII e viceversa.
 - **Base64** — indice dei 64 caratteri dell'alfabeto Base64.
 - **ASCII → Base64** — codifica di una stringa di testo in Base64.

@@ -129,3 +129,32 @@ export const generateDecimalToBinaryQuiz = (): Quiz => {
         keyboardType: "number-pad",
     };
 };
+
+/** Generatori selezionabili dalla modalità mista. */
+const QUIZ_GENERATORS = [
+    generateAsciiQuiz,
+    generateBase64IndexQuiz,
+    generateAsciiToBase64Quiz,
+    generateBinaryToDecimalQuiz,
+    generateDecimalToBinaryQuiz,
+] as const;
+
+/**
+ * Crea un generatore che pesca tra i quiz disponibili, evitando di proporre
+ * due volte di fila la stessa tipologia. Lo stato del generatore resta locale
+ * alla schermata che lo usa.
+ */
+export const createMixedQuizGenerator = (): (() => Quiz) => {
+    let lastIndex = -1;
+
+    return () => {
+        const candidates = QUIZ_GENERATORS.map((_, index) => index).filter(
+            (index) => index !== lastIndex,
+        );
+
+        const index = pickRandom(candidates);
+        lastIndex = index;
+
+        return QUIZ_GENERATORS[index]();
+    };
+};
