@@ -3,13 +3,15 @@
     "name": "math-challenge-app",
     "slug": "math-challenge-app",
     "version": "1.0.0",
+    "description": "Quiz di matematica e informatica: aritmetica a tempo, ASCII, Base64 e conversioni binarie.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mathchallengeapp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fr4nc0n3.mathchallengeapp"
     },
     "android": {
       "adaptiveIcon": {

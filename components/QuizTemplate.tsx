@@ -1,131 +1,204 @@
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
 import {
-    Button,
-    Card,
-    Text,
-    TextInput as TextInputPaper,
-} from "react-native-paper";
+    StyleSheet,
+    View,
+    type TextInput as NativeTextInput,
+} from "react-native";
+import { Button, Card, Text, TextInput, useTheme } from "react-native-paper";
+
+import { ScreenContainer } from "@/components/ScreenContainer";
+import type { Quiz } from "@/types/quiz";
 
 type QuizTemplateProps = {
-    quiz: string;
-    solution: string;
+    quiz: Quiz;
     onChangeQuiz: () => void;
 };
 
-export const QuizTemplate = ({
-    onChangeQuiz,
-    quiz,
-    solution,
-}: QuizTemplateProps) => {
-    const [userText, setUserText] = useState<string>("");
-    const [right, setRight] = useState<boolean | null>(null);
-    const [streak, setStreak] = useState<number>(0);
-    const inputRef = useRef<TextInput | null>(null);
+type Feedback = {
+    correct: boolean;
+    expected: string;
+};
+
+const CORRECT_FEEDBACK_DURATION = 900;
+const WRONG_FEEDBACK_DURATION = 2400;
+const DEFAULT_PLACEHOLDER = "Scrivi qui...";
+
+export const QuizTemplate = ({ quiz, onChangeQuiz }: QuizTemplateProps) => {
+    const theme = useTheme();
+    const [userText, setUserText] = useState("");
+    const [feedback, setFeedback] = useState<Feedback | null>(null);
+    const [streak, setStreak] = useState(0);
+    const inputRef = useRef<NativeTextInput | null>(null);
+    const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        if (right === null) return;
+        return () => {
+            if (feedbackTimer.current !== null) {
+                clearTimeout(feedbackTimer.current);
+            }
+        };
+    }, []);
 
-        const timer = setTimeout(() => {
-            setRight(null);
-        }, 2000);
+    const checkAnswer = (input: string): boolean => {
+        const trimmed = input.trim();
 
-        return () => clearTimeout(timer);
-    }, [right]);
-
-    const check = () => {
-        const isRight = solution === userText;
-        setRight(isRight);
-
-        if (isRight) {
-            setStreak((s) => s + 1);
-        } else {
-            setStreak(0);
+        if (trimmed.length === 0) {
+            return false;
         }
-    };
 
-    const clearUserText = () => {
-        setUserText("");
+        return quiz.validate
+            ? quiz.validate(input)
+            : trimmed === quiz.answer.trim();
     };
 
     const confirmDone = () => {
-        check();
-        clearUserText();
-        onChangeQuiz();
-        setTimeout(() => {
+        // Ignora invii multipli mentre è visibile il feedback.
+        if (feedback !== null) {
+            return;
+        }
+
+        //se si conferma senza inserire nulla di visibile
+        //l' input e' ignorato e ritorna il focus su esso
+        if (userText.trim().length === 0) {
             inputRef.current?.focus();
-        }, 100);
+            return;
+        }
+
+        const correct = checkAnswer(userText);
+
+        setUserText("");
+        setFeedback({ correct, expected: quiz.answer });
+        setStreak((current) => (correct ? current + 1 : 0));
+
+        //visualizzazione feedback temporaneo
+        if (feedbackTimer.current !== null) {
+            clearTimeout(feedbackTimer.current);
+        }
+
+        feedbackTimer.current = setTimeout(
+            () => {
+                feedbackTimer.current = null;
+                setFeedback(null);
+                setUserText("");
+                onChangeQuiz();
+                requestAnimationFrame(() => inputRef.current?.focus());
+            },
+            correct ? CORRECT_FEEDBACK_DURATION : WRONG_FEEDBACK_DURATION,
+        );
     };
 
     return (
-        <View style={styles.container}>
+        <ScreenContainer>
             <Card style={styles.card}>
                 <Card.Content>
-                    {right !== null && (
-                        <Text
-                            style={{
-                                fontWeight: "bold",
-                                color: right ? "green" : "red",
-                            }}
-                        >
-                            {right ? "Corretto" : "Sbagliato"}
+                    <View style={styles.statusRow}>
+                        <Text variant="titleMedium">
+                            {streak > 0 ? `🔥 ${streak}` : " "}
                         </Text>
-                    )}
 
-                    {streak > 0 && <Text>🔥 {`${streak}`}</Text>}
+                        <Text
+                            variant="titleMedium"
+                            accessibilityLiveRegion="polite"
+                            style={[
+                                styles.feedback,
+                                {
+                                    color:
+                                        feedback?.correct === false
+                                            ? theme.colors.error
+                                            : theme.colors.primary,
+                                    opacity: feedback === null ? 0 : 1,
+                                },
+                            ]}
+                        >
+                            {feedback === null
+                                ? " "
+                                : feedback.correct
+                                  ? "Corretto"
+                                  : "Sbagliato"}
+                        </Text>
+                    </View>
 
-                    <Text variant="bodyLarge" style={styles.description}>
-                        {quiz}
+                    <Text variant="titleLarge" style={styles.prompt}>
+                        {quiz.prompt}
                     </Text>
 
-                    <TextInputPaper
+                    <TextInput
                         ref={inputRef}
+                        mode="outlined"
                         value={userText}
-                        onChangeText={(txt) => setUserText(txt)}
-                        placeholder="Scrivi qui..."
+                        onChangeText={setUserText}
+                        placeholder={quiz.placeholder ?? DEFAULT_PLACEHOLDER}
                         returnKeyType="done"
-                        onSubmitEditing={() => confirmDone()}
+                        onSubmitEditing={confirmDone}
                         submitBehavior="submit"
-                        caretHidden={true}
+                        keyboardType={quiz.keyboardType}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        spellCheck={false}
+                        autoComplete="off"
+                        readOnly={feedback !== null}
+                        autoFocus
+                        accessibilityLabel="Risposta"
+                        style={styles.input}
                     />
+
+                    <Text
+                        variant="bodyMedium"
+                        style={[
+                            styles.correction,
+                            { color: theme.colors.error },
+                        ]}
+                    >
+                        {feedback !== null && !feedback.correct
+                            ? `Risposta corretta: ${feedback.expected}`
+                            : " "}
+                    </Text>
 
                     <Button
                         mode="contained"
-                        onPress={() => confirmDone()}
+                        onPress={confirmDone}
+                        disabled={feedback !== null}
                         style={styles.button}
                     >
                         Conferma
                     </Button>
                 </Card.Content>
             </Card>
-        </View>
+        </ScreenContainer>
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: "flex-start",
-        alignItems: "center",
-        padding: 24,
-    },
     card: {
         width: "100%",
-        maxWidth: 420,
+        maxWidth: 440,
+        alignSelf: "center",
         borderRadius: 20,
         paddingVertical: 12,
     },
-    title: {
-        textAlign: "center",
+    statusRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        minHeight: 28,
         marginBottom: 12,
+    },
+    feedback: {
         fontWeight: "700",
     },
-    description: {
+    prompt: {
         textAlign: "center",
         marginBottom: 24,
-        opacity: 0.7,
-        lineHeight: 22,
+        lineHeight: 28,
+    },
+    input: {
+        fontSize: 18,
+    },
+    correction: {
+        minHeight: 24,
+        marginTop: 8,
+        textAlign: "center",
     },
     button: {
         marginTop: 8,

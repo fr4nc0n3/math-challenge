@@ -1,39 +1,93 @@
-import { Link } from "expo-router";
-import { View } from "react-native";
-import { Divider, Text } from "react-native-paper";
+import type { Href } from "expo-router";
+import { useRouter } from "expo-router";
+import * as React from "react";
+import { ScrollView, StyleSheet } from "react-native";
+import { Card, Text } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function Index() {
+type MenuItem = {
+    readonly href: Href;
+    readonly title: string;
+    readonly description: string;
+};
+
+const MENU_ITEMS: readonly MenuItem[] = [
+    {
+        href: "/game-reflexes",
+        title: "Gioco aritmetica",
+        description: "60 secondi e 3 vite: risolvi più operazioni che puoi.",
+    },
+    {
+        href: "/ASCII",
+        title: "ASCII",
+        description: "Converti caratteri e codici ASCII.",
+    },
+    {
+        href: "/Base64",
+        title: "Base64",
+        description: "Impara l'indice dei 64 caratteri Base64.",
+    },
+    {
+        href: "/Base64ASCII",
+        title: "ASCII → Base64",
+        description: "Codifica una stringa di testo in Base64.",
+    },
+    {
+        href: "/BinaryDecimal",
+        title: "Binario → Decimale",
+        description: "Converti numeri binari in decimale.",
+    },
+    {
+        href: "/DecimalBinary",
+        title: "Decimale → Binario",
+        description: "Converti numeri decimali in binario.",
+    },
+];
+
+export default function IndexScreen() {
+    const router = useRouter();
+
     return (
-        <View
-            style={{
-                flex: 1,
-                justifyContent: "center",
-                alignItems: "center",
-            }}
-        >
-            <Link href={"/game-reflexes"}>
-                <Text>Gioco aritmetica</Text>
-            </Link>
-            <Divider style={{ margin: 10 }} />
-            <Link href={"/ASCII"}>
-                <Text>ASCII</Text>
-            </Link>
-            <Divider style={{ margin: 10 }} />
-            <Link href={"/Base64"}>
-                <Text>Base64</Text>
-            </Link>
-            <Divider style={{ margin: 10 }} />
-            <Link href={"/Base64ASCII"}>
-                <Text>Base64 e ASCII</Text>
-            </Link>
-            <Divider style={{ margin: 10 }} />
-            <Link href={"/BinaryDecimal"}>
-                <Text>Binario a decimale</Text>
-            </Link>
-            <Divider style={{ margin: 10 }} />
-            <Link href={"/DecimalBinary"}>
-                <Text>Decimale a binario</Text>
-            </Link>
-        </View>
+        <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
+            <ScrollView contentContainerStyle={styles.content}>
+                <Text variant="headlineMedium" style={styles.title}>
+                    Scegli una sfida
+                </Text>
+
+                {MENU_ITEMS.map((item) => (
+                    <Card
+                        key={item.title}
+                        style={styles.card}
+                        onPress={() => router.push(item.href)}
+                        accessibilityLabel={`${item.title}. ${item.description}`}
+                    >
+                        <Card.Title
+                            title={item.title}
+                            subtitle={item.description}
+                        />
+                    </Card>
+                ))}
+            </ScrollView>
+        </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+    },
+    content: {
+        width: "100%",
+        maxWidth: 560,
+        alignSelf: "center",
+        padding: 24,
+        gap: 12,
+    },
+    title: {
+        marginBottom: 8,
+        fontWeight: "700",
+    },
+    card: {
+        borderRadius: 16,
+    },
+});

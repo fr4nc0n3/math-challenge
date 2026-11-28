@@ -1,9 +1,6 @@
-export type ASCIICharValue = {
-    char: string;
-    value: number;
-};
+import type { CharValue } from "@/types/quiz";
 
-export const ASCII_MAP: ASCIICharValue[] = [
+export const ASCII_MAP: readonly CharValue[] = [
     // Spazio
     { char: " ", value: 32 },
 

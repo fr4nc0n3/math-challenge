@@ -1,9 +1,6 @@
-export type Base64CharValue = {
-    char: string;
-    value: number;
-};
+import type { CharValue } from "@/types/quiz";
 
-export const BASE64_MAP: Base64CharValue[] = [
+export const BASE64_MAP: readonly CharValue[] = [
     { char: "A", value: 0 },
     { char: "B", value: 1 },
     { char: "C", value: 2 },
